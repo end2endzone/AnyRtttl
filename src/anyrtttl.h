@@ -47,6 +47,7 @@ typedef struct rtttl_context_t {
   unsigned long nextNoteMs;   // timestamp in milliseconds of end of note (start of next).
   bool playing;
   byte noteOffset;
+  int8_t octaveShift;            // shift all note frequencies up (positive) or down (negative) by N octaves.
 } rtttl_context_t;
 
 /****************************************************************************
@@ -108,6 +109,26 @@ void setNoToneFunction(NoToneFuncPtr iFunc);
  *   iFunc: Pointer to a millis() replacement function.
  ****************************************************************************/
 void setMillisFunction(MillisFuncPtr iFunc);
+
+/****************************************************************************
+ * Description:
+ *   Sets the octave shift applied to all note frequencies.
+ *   A positive value shifts notes up (e.g. 2 shifts up by 2 octaves),
+ *   a negative value shifts notes down. Default is 0 (no shift).
+ *   This sets the shift on the global context used by legacy APIs.
+ * Parameters:
+ *   iOctaveShift: Number of octaves to shift. Positive = up, negative = down.
+ ****************************************************************************/
+void setOctaveShift(int8_t iOctaveShift);
+
+/****************************************************************************
+ * Description:
+ *   Sets the octave shift on a specific context.
+ * Parameters:
+ *   c:      The context to modify.
+ *   iOctaveShift: Number of octaves to shift. Positive = up, negative = down.
+ ****************************************************************************/
+inline void setOctaveShift(rtttl_context_t & c, int8_t iOctaveShift) { c.octaveShift = iOctaveShift; }
 
 /****************************************************************************
  * Description:

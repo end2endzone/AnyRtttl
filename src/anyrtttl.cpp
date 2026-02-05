@@ -135,6 +135,10 @@ void setMillisFunction(MillisFuncPtr iFunc) {
   _millis = iFunc;
 }
 
+void setOctaveShift(int8_t iOctaveShift) {
+  gGlobalContext.octaveShift = iOctaveShift;
+}
+
 char readCharMem(const char * iBuffer) {
   char output = *iBuffer;
   return output;
@@ -195,8 +199,10 @@ void begin(rtttl_context_t & c, byte iPin, const char * iBuffer, GetCharFuncPtr 
     return;
   }
 
-  // init context
+  // init context, preserving octaveShift set by user
+  int8_t savedOctaveShift = c.octaveShift;
   initContext(c);
+  c.octaveShift = savedOctaveShift;
 
   //init values
   c.pin = iPin;
@@ -422,6 +428,10 @@ void nextNote(rtttl_context_t & c)
     #endif
  
     uint16_t frequency = gNotes[(c.scale - 4) * NOTES_PER_OCTAVE + c.noteOffset];
+    if (c.octaveShift > 0)
+      frequency <<= c.octaveShift;
+    else if (c.octaveShift < 0)
+      frequency >>= (-c.octaveShift);
     _tone(c.pin, frequency, c.duration);
     
     c.nextNoteMs = _millis() + (c.duration+1);
@@ -552,6 +562,7 @@ void initContext(rtttl_context_t & c) {
   c.nextNoteMs = 0;
   c.playing = false;
   c.noteOffset = 0;
+  c.octaveShift = 0;
 }
 
 }; //anyrtttl namespace
