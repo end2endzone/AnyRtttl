@@ -1,3 +1,9 @@
+Changes for 2.7.0
+
+* New feature: Built-in octave shift support via `anyrtttl::setOctaveShift()`. Shifts all note frequencies up or down by N octaves before calling `tone()`. Useful for passive buzzers with a higher resonant frequency sweet spot.
+* New feature: example `OctaveShift` demonstrating octave shift usage.
+
+
 Changes for 2.6.0
 
 * Fixed issue #33 - Incorrect dotted note reading.

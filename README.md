@@ -27,6 +27,7 @@ AnyRtttl is a feature rich arduino library for playing [RTTTL](http://www.end2en
 * Supports highly compressed RTTTL binary format. See [Play16Bits](examples\Play16Bits\Play16Bits.ino) or [Play10Bits](examples\Play10Bits\Play10Bits.ino) examples.
 * Supports names longer than the 10 character limit.
 * Supports dotted notes in format `[<duration>]<note>[<octave>][.]` (Nokia's specification) or the alternate format `[<duration>]<note>[.][<octave>]` (Nokia's Simpsons example).
+* Built-in octave shift to move all note frequencies up or down, ideal for passive buzzers. See [OctaveShift](examples/OctaveShift/OctaveShift.ino) example.
 
 
 ## Status ##
@@ -313,6 +314,32 @@ void setup()
 
 
 
+## Octave Shift ##
+
+Passive buzzers often have a resonant frequency sweet spot well above the standard RTTTL note range (typically 200-800Hz). The octave shift feature lets you shift all note frequencies up or down by N octaves without modifying the RTTTL data or writing a custom `tone()` wrapper.
+
+Use `anyrtttl::setOctaveShift(N)` to shift all notes up by N octaves (or down if N is negative). The default value is 0 (no shift). This applies to the global context used by the legacy APIs.
+
+For multi-context usage, use `anyrtttl::setOctaveShift(context, N)` to set the shift on a specific context.
+
+```cpp
+void setup() {
+  pinMode(BUZZER_PIN, OUTPUT);
+
+  // Shift all notes up by 2 octaves (frequency * 4)
+  // Great for passive buzzers that sound best above 2000Hz
+  anyrtttl::setOctaveShift(2);
+}
+
+void loop() {
+  anyrtttl::blocking::play(BUZZER_PIN, melody);
+}
+```
+
+See [OctaveShift](examples/OctaveShift/OctaveShift.ino) example for a complete demo.
+
+
+
 ## Binary RTTTL / Compatibility with custom RTTTL formats ##
 
 AnyRtttl can be configured for playing your custom format. AnyRtttl can use a custom function for decoding such a custom format. This allows the library to be compatible with any custom RTTTL formats that can be decoded as legacy RTTTL.
@@ -431,6 +458,7 @@ More AnyRtttl examples are also available:
 * [NonBlockingProgramMemoryRtttl](examples/NonBlockingProgramMemoryRtttl/NonBlockingProgramMemoryRtttl.ino)
 * [NonBlockingRtttl](examples/NonBlockingRtttl/NonBlockingRtttl.ino)
 * [NonBlockingStopBeforeEnd](examples/NonBlockingStopBeforeEnd/NonBlockingStopBeforeEnd.ino)
+* [OctaveShift](examples/OctaveShift/OctaveShift.ino)
 * [Play10Bits](examples/Play10Bits/Play10Bits.ino)
 * [Play16Bits](examples/Play16Bits/Play16Bits.ino)
 * [PlaySerialRtttl](examples/PlaySerialRtttl/PlaySerialRtttl.ino)
